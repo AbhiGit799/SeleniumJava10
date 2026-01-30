@@ -1,0 +1,57 @@
+Caused by: java.net.BindException: Address already in use: bind
+        at java.base/sun.nio.ch.Net.bind0(Native Method)
+        at java.base/sun.nio.ch.Net.bind(Net.java:555)
+        at
+
+=========================================================================================================================================================================
+
+This stack trace is actually very clear: your Node process failed to start because port 5555 was already in use on that machine.
+
+🔎 What the error means
+java.net.BindException: Address already in use: bind → another process is already listening on port 5555.
+
+By default, Selenium Nodes bind to port 5555. If you already have a Node running, or another service is using that port, the new Node cannot start.
+
+✅ How to Fix
+Option 1: Stop the existing process
+====================================
+Check what’s using port 5555:
+
+On Windows:
+netstat -ano | findstr 5555
+
+Then kill the process with:
+taskkill /PID <pid> /F
+
+
+Restart your Node after freeing the port.
+
+Option 2: Run Node on a different port
+=======================================
+You can explicitly set another port with --port:
+
+java -jar selenium-server-4.40.0.jar node --detect-drivers true --publish-events tcp://192.168.0.110:4442 --subscribe-events tcp://192.168.0.110:4443 --port 5556
+
+This will bind the Node to port 5556 instead of 5555.
+
+=========================================================================================================================================================================
+
+🔑 Best Practice
+Assign unique ports if you want multiple Nodes on the same machine.
+Example:
+Node 1 → --port 5555
+Node 2 → --port 5556
+
+All Nodes still connect to the same Hub via --publish-events and --subscribe-events.
+
+=========================================================================================================================================================================
+
+
+
+
+
+
+
+
+
+
